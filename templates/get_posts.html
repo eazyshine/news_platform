@@ -1,4 +1,4 @@
-{% for post in posts %}
-{{forloop.counter}}.{{post.title}}
-<br>
+{% for p in page_obj %}
+    {{forloop.counter}}.{{p.title}}
+    <br>
 {% endfor %}

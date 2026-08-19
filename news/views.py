@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from .forms import PostForm
 from .models import Post
+from django.core.paginator import Paginator
 
 # Create your views here.
 
@@ -19,12 +20,16 @@ def create_post(request):
 
 
 
+
 def list_posts(request):
-    posts = Post.objects.all()
+    posts_list = Post.objects.all().order_by('id')
+    paginator = Paginator(posts_list, 6) 
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
     return render(
-        request = request,
-        template_name = 'get_posts.html',
-        context = {'posts': posts}
+        request=request, 
+        template_name='get_posts.html', 
+        context={'page_obj': page_obj}
     )
 
 
