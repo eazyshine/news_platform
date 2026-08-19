@@ -79,9 +79,10 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'news_platform',                      
         'USER': 'postgres',
-        'PASSWORD': '1234',
+        'PASSWORD': '2004',
         'HOST': 'localhost',
         'PORT': '5432',
+        'DISABLE_SERVER_SIDE_CURSORS': True,
     }
 }
 

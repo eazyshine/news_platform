@@ -1,0 +1,19 @@
+<form method="POST" enctype="multipart/form-data" action="/delete/{{post.id}}/">
+    {% csrf_token %}
+
+    {{post.title}}
+    <br>
+    {{post.description}}
+    <br>
+    {{post.category}}
+    <br>
+    {{post.image}}
+    <br>
+    {{post.body}}
+    <br>
+    {{post.created_at}}
+    <br>
+    <br>
+    <button type="submit" onclick="return confirm('Haqiqatdan ham o\'chirmoqchimisiz?')">O'chirish</button>
+</form>
+
