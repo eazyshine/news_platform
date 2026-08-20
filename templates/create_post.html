@@ -1,5 +1,39 @@
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Saqlash</button>
-</form>
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Yangilikni tahrirlash{% else %}Yangilik qo'shish{% endif %} &mdash; Xabarnoma{% endblock %}
+
+{% block content %}
+  <p class="font-display uppercase tracking-widest text-xs font-semibold text-teal mb-2">Tahririyat</p>
+  <h1 class="font-display font-bold text-3xl text-ink mb-6">
+    {% if form.instance.pk %}Yangilikni tahrirlash{% else %}Yangi yangilik qo'shish{% endif %}
+  </h1>
+
+  <div class="max-w-xl bg-white border border-ink/10 rounded-xl p-8">
+    <form method="POST" enctype="multipart/form-data"
+      class="[&_p]:mb-5
+             [&_label]:block [&_label]:font-display [&_label]:text-xs [&_label]:font-semibold
+             [&_label]:uppercase [&_label]:tracking-wide [&_label]:text-ink [&_label]:mb-1.5
+             [&_input]:w-full [&_input]:border [&_input]:border-ink/10 [&_input]:rounded-lg
+             [&_input]:px-3 [&_input]:py-2.5 [&_input]:bg-paper [&_input]:font-serif
+             [&_select]:w-full [&_select]:border [&_select]:border-ink/10 [&_select]:rounded-lg
+             [&_select]:px-3 [&_select]:py-2.5 [&_select]:bg-paper [&_select]:font-serif
+             [&_textarea]:w-full [&_textarea]:border [&_textarea]:border-ink/10 [&_textarea]:rounded-lg
+             [&_textarea]:px-3 [&_textarea]:py-2.5 [&_textarea]:bg-paper [&_textarea]:font-serif [&_textarea]:min-h-[160px]
+             [&_input:focus]:outline [&_input:focus]:outline-2 [&_input:focus]:outline-teal [&_input:focus]:bg-white
+             [&_select:focus]:outline [&_select:focus]:outline-2 [&_select:focus]:outline-teal [&_select:focus]:bg-white
+             [&_textarea:focus]:outline [&_textarea:focus]:outline-2 [&_textarea:focus]:outline-teal [&_textarea:focus]:bg-white
+             [&_.helptext]:block [&_.helptext]:text-xs [&_.helptext]:text-gray-400 [&_.helptext]:mt-1
+             [&_ul.errorlist]:list-none [&_ul.errorlist]:p-0 [&_ul.errorlist]:m-0 [&_ul.errorlist]:mt-1
+             [&_ul.errorlist]:text-red-600 [&_ul.errorlist]:text-xs [&_ul.errorlist]:font-display">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="flex gap-3 mt-2">
+        <button type="submit" class="bg-teal text-white font-display font-semibold text-sm rounded-full px-6 py-2.5 hover:bg-teal/90">
+          {% if form.instance.pk %}Saqlash{% else %}Nashr qilish{% endif %}
+        </button>
+        <a href="/get_posts/" class="border border-ink/10 rounded-full px-6 py-2.5 font-display font-semibold text-sm text-ink hover:bg-ink hover:text-paper">
+          Bekor qilish
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

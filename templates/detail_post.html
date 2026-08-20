@@ -1,19 +1,52 @@
-<form method="POST" enctype="multipart/form-data" action="/delete/{{post.id}}/">
-    {% csrf_token %}
+{% extends 'base.html' %}
+{% block title %}{% if post %}{{ post.title }}{% else %}Topilmadi{% endif %} &mdash; Xabarnoma{% endblock %}
 
-    {{post.title}}
-    <br>
-    {{post.description}}
-    <br>
-    {{post.category}}
-    <br>
-    {{post.image}}
-    <br>
-    {{post.body}}
-    <br>
-    {{post.created_at}}
-    <br>
-    <br>
-    <button type="submit" onclick="return confirm('Haqiqatdan ham o\'chirmoqchimisiz?')">O'chirish</button>
-</form>
+{% block content %}
+  {% if post %}
+    <article class="max-w-2xl mx-auto">
+      {% if post.category %}
+        <span class="inline-block -rotate-3 text-[11px] font-display font-bold uppercase tracking-wider text-amber-800 border border-dashed border-amber bg-amber/10 rounded px-2.5 py-1 mb-3">
+          {{ post.category }}
+        </span>
+      {% endif %}
+      <h1 class="font-display font-bold text-4xl text-ink leading-tight mb-2">{{ post.title }}</h1>
+      <span class="font-display text-xs text-gray-400 tracking-wide">{{ post.created_at|date:"d M Y, H:i" }}</span>
 
+      {% if post.image %}
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-full aspect-video object-cover rounded-xl mt-5">
+      {% endif %}
+
+      {% if post.description %}
+        <p class="italic text-lg text-gray-600 mt-4">{{ post.description }}</p>
+      {% endif %}
+    </article>
+
+    <div class="max-w-2xl mx-auto mt-6 text-lg leading-relaxed whitespace-pre-line">
+      {{ post.body|linebreaks }}
+    </div>
+
+    <div class="max-w-2xl mx-auto mt-9 pt-6 border-t border-ink/10 flex flex-wrap gap-3">
+      <a href="/get_posts/" class="border border-ink/10 rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-ink hover:text-paper">
+        &larr; Ro'yxatga qaytish
+      </a>
+      <a href="/update_post/{{ post.id }}/" class="bg-amber rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-amber/80">
+        Tahrirlash
+      </a>
+      <form method="POST" action="/delete/{{ post.id }}/" class="inline">
+        {% csrf_token %}
+        <button type="submit"
+          onclick="return confirm('Haqiqatdan ham o\'chirmoqchimisiz?')"
+          class="border border-red-300 text-red-600 rounded-full px-5 py-2.5 font-display font-semibold text-sm hover:bg-red-600 hover:text-white">
+          O'chirish
+        </button>
+      </form>
+    </div>
+
+  {% else %}
+    <div class="text-center py-20 text-gray-400">
+      <p class="font-display uppercase tracking-widest text-xs font-semibold text-teal mb-2">404</p>
+      <p class="mb-5">Bunday yangilik topilmadi. Ehtimol, u o'chirilgan.</p>
+      <a href="/get_posts/" class="inline-block bg-teal text-white font-display font-semibold text-sm rounded-full px-6 py-3 hover:bg-teal/90">Ro'yxatga qaytish</a>
+    </div>
+  {% endif %}
+{% endblock %}
