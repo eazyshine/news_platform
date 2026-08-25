@@ -3,21 +3,42 @@
 
 {% block content %}
   {% if post %}
-    <article class="max-w-2xl mx-auto">
+    <article class="max-w-2xl mx-auto bg-white border border-ink/10 rounded-2xl shadow-sm p-8 md:p-10">
+
       {% if post.category %}
         <span class="inline-block -rotate-3 text-[11px] font-display font-bold uppercase tracking-wider text-amber-800 border border-dashed border-amber bg-amber/10 rounded px-2.5 py-1 mb-3">
           {{ post.category }}
         </span>
       {% endif %}
-      <h1 class="font-display font-bold text-4xl text-ink leading-tight mb-2">{{ post.title }}</h1>
-      <span class="font-display text-xs text-gray-400 tracking-wide">{{ post.created_at|date:"d M Y, H:i" }}</span>
+
+      <h1 class="font-display font-bold text-4xl text-ink leading-tight mb-3">{{ post.title }}</h1>
+
+      <div class="flex items-center flex-wrap gap-x-4 gap-y-2 font-display text-xs text-gray-400 tracking-wide">
+        <span class="inline-flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          {{ post.created_at|date:"d M Y, H:i" }}
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 bg-teal/5 border border-teal/20 text-teal rounded-full px-2.5 py-1 font-semibold">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          {{ post.views_count }} ko'rish
+        </span>
+      </div>
 
       {% if post.image %}
-        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-full aspect-video object-cover rounded-xl mt-5">
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-full aspect-video object-cover rounded-xl mt-6">
       {% endif %}
 
       {% if post.description %}
-        <p class="italic text-lg text-gray-600 mt-4">{{ post.description }}</p>
+        <p class="italic text-lg text-gray-600 border-l-2 border-amber pl-4 mt-6">{{ post.description }}</p>
       {% endif %}
     </article>
 
@@ -26,17 +47,30 @@
     </div>
 
     <div class="max-w-2xl mx-auto mt-9 pt-6 border-t border-ink/10 flex flex-wrap gap-3">
-      <a href="/get_posts/" class="border border-ink/10 rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-ink hover:text-paper">
-        &larr; Ro'yxatga qaytish
+      <a href="/get_posts/" class="inline-flex items-center gap-1.5 border border-ink/10 rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-ink hover:text-paper transition duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Ro'yxatga qaytish
       </a>
-      <a href="/update_post/{{ post.id }}/" class="bg-amber rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-amber/80">
+
+      <a href="/update_post/{{ post.id }}/" class="inline-flex items-center gap-1.5 bg-amber rounded-full px-5 py-2.5 font-display font-semibold text-sm text-ink hover:bg-amber/80 transition duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+        </svg>
         Tahrirlash
       </a>
+
       <form method="POST" action="/delete/{{ post.id }}/" class="inline">
         {% csrf_token %}
         <button type="submit"
           onclick="return confirm('Haqiqatdan ham o\'chirmoqchimisiz?')"
-          class="border border-red-300 text-red-600 rounded-full px-5 py-2.5 font-display font-semibold text-sm hover:bg-red-600 hover:text-white">
+          class="inline-flex items-center gap-1.5 border border-red-300 text-red-600 rounded-full px-5 py-2.5 font-display font-semibold text-sm hover:bg-red-600 hover:text-white transition duration-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
           O'chirish
         </button>
       </form>

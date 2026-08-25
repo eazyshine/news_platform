@@ -1,3 +1,6 @@
+
+
+
 {% extends 'base.html' %}
 {% block title %}Barcha yangiliklar &mdash; Xabarnoma{% endblock %}
 
@@ -8,16 +11,19 @@
   {% if page_obj %}
 
     {% for p in page_obj %}
+    
       {% if forloop.first and page_obj.number == 1 %}
         <article class="grid md:grid-cols-2 bg-white border border-ink/10 rounded-xl overflow-hidden mt-6">
           <div class="bg-paper min-h-[220px]">
-            {% if p.image %}
-              <img src="{{ p.image.url }}" alt="{{ p.title }}" class="w-full h-full object-cover">
-            {% else %}
-              <div class="w-full h-full min-h-[220px] flex items-center justify-center font-display text-xs uppercase tracking-wider text-teal/50 font-semibold">
-                Rasm yo'q
-              </div>
-            {% endif %}
+            <a href="/detail_post/{{p.id}}/">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.title }}" class="w-full h-full object-cover">
+              {% else %}
+                <div class="w-full h-full min-h-[220px] flex items-center justify-center font-display text-xs uppercase tracking-wider text-teal/50 font-semibold">
+                  Rasm yo'q
+                </div>
+              {% endif %}
+            </a>
           </div>
           <div class="p-8 flex flex-col justify-center gap-3">
             {% if p.category %}
@@ -28,7 +34,77 @@
             <h2 class="font-display font-bold text-2xl text-ink leading-snug">
               <a href="/detail_post/{{ p.id }}/" class="hover:text-teal">{{ p.title }}</a>
             </h2>
+
+            <!-- ASOSIY O'ZGARISH: post o'zgaruvchisini p ga tenglab uzatamiz -->
+            
+
             <p class="text-gray-600">{{ p.description|default:"" }}</p>
+            {% include "like.html" with post=p %}
+            <details>
+            <summary>FIKRLAR ({{ p.comments.count }} ta fikr mavjud)</summary>
+            <!-- Bu yerga fikrlar ro'yxati kodi joylashtiriladi -->
+            
+
+                {% for comment in p.comments.all|dictsortreversed:"created_at" %}
+                    <!-- Har bir haqiqiy sharh uchun vizual blok -->
+                    <div class="bg-blue-50/40 border border-blue-100/60 p-3.5 rounded-2xl text-xs flex gap-3 items-start hover:border-blue-300/80 transition duration-200 mb-3">
+                        <!-- Muallif avatarining birinchi harfi -->
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-500 text-white font-black flex items-center justify-center text-xs shrink-0 shadow-sm">
+                            {{ comment.author|slice:":1"|upper }}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-0.5">
+                                <!-- Sharh yozgan user ismi -->
+                                <span class="font-bold text-slate-800">{{ comment.author }}</span>
+                                <!-- Yozilgan vaqti -->
+                                {% load tz %}
+                                <span class="text-[10px] text-slate-400 font-medium">{% timezone "Asia/Tashkent" %}{{ comment.created_at|date:"H:i, d-M" }}{% endtimezone %}</span>
+
+                            </div>
+                            <!-- Sharh matni -->
+                            <p class="text-slate-600 leading-relaxed mt-1">{{ comment.body }}</p>
+                            <!-- O'chirish tugmasi (Faqat komment egasiga ko'rinadi) -->
+                            <!--{% if comment.author == request.user %}
+                                <form action="/delete_comment/{{comment.id}}/" method="POST" class="mt-2 inline-block">
+                                    {% csrf_token %}
+                                    <button type="submit" 
+                                            onclick="return confirm('Haqiqatan ham ushbu kommentni o\'chirmoqchimisiz?')"
+                                            class="text-red-500 hover:text-red-700 text-xs font-semibold focus:outline-none">
+                                        O'chirish
+                                    </button>
+                                </form>
+                            {% endif %}
+                              -->
+
+                        </div>
+                    </div>
+                {% empty %}
+                    <!-- Agar ushbu postga hali hech kim sharh yozmagan bo'lsa -->
+                    <p class="text-xs text-slate-400 italic pl-1 py-2 mb-3">Hali fikr bildirilmagan. Birinchi bo'ling!</p>
+                {% endfor %}
+
+            </details>
+            <form action="/comment/{{ p.id }}/" method="POST" class="mt-4">
+                {% csrf_token %} 
+                <div class="relative">
+
+                    <!-- 
+                        Siz birinchi darsda yaratgan CommentForm dagi 'body' maydoni uslubi.
+                        Kursor ustiga kelganda border ranglanishi (hover:border-blue-300) qo'shildi.
+                    -->
+                    <textarea 
+                        name="body" 
+                        rows="2" 
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-blue-100/80 hover:border-blue-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition duration-200 resize-none font-medium" 
+                        placeholder="Fikringizni qoldiring..."
+                    ></textarea>
+                </div>
+                <div class="flex justify-end mt-2">
+                    <button type="submit" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-[11px] rounded-lg transition duration-200 active:scale-[0.98] shadow-sm">
+                        Fikr bildirish
+                    </button>
+                </div>
+            </form>
             <span class="font-display text-xs text-gray-400 tracking-wide">{{ p.created_at|date:"d M Y, H:i" }}</span>
           </div>
         </article>
@@ -40,13 +116,15 @@
         {% if not forloop.first or page_obj.number != 1 %}
           <article class="bg-white border border-ink/10 rounded-xl overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-lg transition">
             <div class="aspect-[16/10] bg-paper overflow-hidden">
-              {% if p.image %}
-                <img src="{{ p.image.url }}" alt="{{ p.title }}" class="w-full h-full object-cover">
-              {% else %}
-                <div class="w-full h-full flex items-center justify-center font-display text-xs uppercase tracking-wider text-teal/50 font-semibold">
-                  Rasm yo'q
-                </div>
-              {% endif %}
+              <a href="/detail_post/{{p.id}}/">
+                {% if p.image %}
+                  <img src="{{ p.image.url }}" alt="{{ p.title }}" class="w-full h-full object-cover">
+                {% else %}
+                  <div class="w-full h-full flex items-center justify-center font-display text-xs uppercase tracking-wider text-teal/50 font-semibold">
+                    Rasm yo'q
+                  </div>
+                {% endif %}
+              </a>
             </div>
             <div class="p-4 flex flex-col gap-2 flex-1">
               {% if p.category %}
@@ -57,7 +135,77 @@
               <h3 class="font-display font-bold text-base text-ink leading-snug">
                 <a href="/detail_post/{{ p.id }}/" class="hover:text-teal">{{ p.title }}</a>
               </h3>
+
+              <!-- ASOSIY O'ZGARISH: Bu erda ham layk tugmasi qolib ketgan edi, qo'shdik -->
+              
+
               <p class="text-sm text-gray-600 flex-1">{{ p.description|default:"" }}</p>
+              {% include "like.html" with post=p %}
+              <details>
+              <summary>FIKRLAR ({{ p.comments.count }} ta fikr mavjud)</summary>
+              <!-- Bu yerga fikrlar ro'yxati kodi joylashtiriladi -->
+              
+
+                  {% for comment in p.comments.all|dictsortreversed:"created_at" %}
+                      <!-- Har bir haqiqiy sharh uchun vizual blok -->
+                      <div class="bg-blue-50/40 border border-blue-100/60 p-3.5 rounded-2xl text-xs flex gap-3 items-start hover:border-blue-300/80 transition duration-200 mb-3">
+                          <!-- Muallif avatarining birinchi harfi -->
+                          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-500 text-white font-black flex items-center justify-center text-xs shrink-0 shadow-sm">
+                              {{ comment.author|slice:":1"|upper }}
+                          </div>
+                          <div class="flex-1">
+                              <div class="flex items-center justify-between mb-0.5">
+                                  <!-- Sharh yozgan user ismi -->
+                                  <span class="font-bold text-slate-800">{{ comment.author }}</span>
+                                  <!-- Yozilgan vaqti -->
+                                  {% load tz %}
+                                  <span class="text-[10px] text-slate-400 font-medium">{% timezone "Asia/Tashkent" %}{{ comment.created_at|date:"H:i, d-M" }}{% endtimezone %}</span>
+
+                              </div>
+                              <!-- Sharh matni -->
+                              <p class="text-slate-600 leading-relaxed mt-1">{{ comment.body }}</p>
+                              <!-- O'chirish tugmasi (Faqat komment egasiga ko'rinadi) -->
+                              <!--{% if comment.author == request.user %}
+                                  <form action="/delete_comment/{{comment.id}}/" method="POST" class="mt-2 inline-block">
+                                      {% csrf_token %}
+                                      <button type="submit" 
+                                              onclick="return confirm('Haqiqatan ham ushbu kommentni o\'chirmoqchimisiz?')"
+                                              class="text-red-500 hover:text-red-700 text-xs font-semibold focus:outline-none">
+                                          O'chirish
+                                      </button>
+                                  </form>
+                              {% endif %}
+                                -->
+
+                          </div>
+                      </div>
+                  {% empty %}
+                      <!-- Agar ushbu postga hali hech kim sharh yozmagan bo'lsa -->
+                      <p class="text-xs text-slate-400 italic pl-1 py-2 mb-3">Hali fikr bildirilmagan. Birinchi bo'ling!</p>
+                  {% endfor %}
+
+              </details>
+              <form action="/comment/{{ p.id }}/" method="POST" class="mt-4">
+                {% csrf_token %} 
+                <div class="relative">
+
+                    <!-- 
+                        Siz birinchi darsda yaratgan CommentForm dagi 'body' maydoni uslubi.
+                        Kursor ustiga kelganda border ranglanishi (hover:border-blue-300) qo'shildi.
+                    -->
+                    <textarea 
+                        name="body" 
+                        rows="2" 
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-blue-100/80 hover:border-blue-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition duration-200 resize-none font-medium" 
+                        placeholder="Fikringizni qoldiring..."
+                    ></textarea>
+                </div>
+                <div class="flex justify-end mt-2">
+                    <button type="submit" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-[11px] rounded-lg transition duration-200 active:scale-[0.98] shadow-sm">
+                        Fikr bildirish
+                    </button>
+                </div>
+              </form>
               <span class="font-display text-[11px] text-gray-400 tracking-wide">{{ p.created_at|date:"d M Y, H:i" }}</span>
             </div>
           </article>

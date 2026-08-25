@@ -27,9 +27,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
   {% block extra_style %}{% endblock %}
 </head>
 <body class="bg-paper text-[#2B2B2B] font-serif min-h-screen flex flex-col">
+
+  <script>
+    document.body.addEventListener('htmx:configRequest', (event) => {
+        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+  </script>
 
   <header class="bg-ink border-b-[3px] border-amber">
     <div class="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
